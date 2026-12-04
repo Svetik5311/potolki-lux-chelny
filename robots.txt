@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://svetik5311.github.io/potolki-lux-chelny/sitemap.xml
