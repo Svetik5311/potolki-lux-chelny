@@ -75,14 +75,19 @@ dd{margin:1px 0 12px;color:#d6e4db}
 @media(max-width:740px){.price-note,.examples,.steps,.installation-notes{grid-template-columns:1fr}.steps{gap:7px}}
 
 /* Contact buttons: distinct colors and a recurring light wave. */
-.contact-button{position:relative;isolation:isolate;overflow:hidden;color:#fff;background:var(--contact-color);border-color:var(--contact-color);box-shadow:0 4px 12px var(--contact-shadow);transition:background .2s,border-color .2s,box-shadow .2s}
+.contact-button{position:relative;isolation:isolate;overflow:hidden;color:#fff;background-color:var(--contact-color);background-image:linear-gradient(180deg,#ffffff32 0%,#ffffff0a 48%,#00000012 100%);border-color:var(--contact-color);box-shadow:inset 0 1px 0 #ffffff80,inset 0 -2px 3px #0000001c,0 4px 12px var(--contact-shadow);transition:background-color .2s,border-color .2s,box-shadow .2s,transform .2s}
 .contact-button--call{--contact-color:#b94b0b;--contact-hover:#993b06;--contact-shadow:#b94b0b30}
 .contact-button--telegram{--contact-color:#27a7e7;--contact-hover:#168dcc;--contact-shadow:#27a7e740}
 .contact-button--whatsapp{--contact-color:#20c463;--contact-hover:#17a650;--contact-shadow:#20c46340}
-.contact-button:hover{background:var(--contact-hover);border-color:var(--contact-hover);box-shadow:0 6px 16px var(--contact-shadow)}
+.contact-button:hover{background-color:var(--contact-hover);border-color:var(--contact-hover);transform:translateY(-2px);box-shadow:inset 0 1px 0 #ffffff90,inset 0 -2px 3px #0000001c,0 7px 18px var(--contact-shadow)}
 .contact-button::after{content:"";position:absolute;z-index:0;inset:-50% auto -50% 0;width:45%;pointer-events:none;background:linear-gradient(90deg,transparent,#ffffffa6,transparent);transform:translateX(-250%) skewX(-20deg);animation:contact-wave 3.6s ease-in-out infinite}
 .contact-button--telegram::after{animation-delay:.35s}
 .contact-button--whatsapp::after{animation-delay:.7s}
 @keyframes contact-wave{0%,12%{transform:translateX(-250%) skewX(-20deg)}45%,100%{transform:translateX(400%) skewX(-20deg)}}
 @media(prefers-reduced-motion:reduce){.contact-button{transition:none}.contact-button::after{animation:none;display:none}}
 .contact-button>span{position:relative;z-index:1;text-shadow:0 1px 2px #0005}
+
+/* A soft lacquer reflection stays visible between the moving waves. */
+.contact-button::before{content:"";position:absolute;z-index:0;top:1px;left:5%;right:5%;height:48%;border-radius:4px 4px 50% 50%;background:linear-gradient(180deg,#ffffff35,#ffffff05);pointer-events:none}
+.contact-button:active{transform:translateY(0);box-shadow:inset 0 2px 5px #00000024,0 2px 6px var(--contact-shadow)}
+@media(prefers-reduced-motion:reduce){.contact-button:hover,.contact-button:active{transform:none}}
