@@ -1,0 +1,50 @@
+name: Pinterest RSS
+on:
+  schedule:
+    - cron: '17 7 * * *'
+  workflow_dispatch:
+concurrency:
+  group: pinterest-rss
+  cancel-in-progress: false
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+jobs:
+  update-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Read n8n queue
+        run: curl --fail --silent --show-error --max-time 120 'https://remuffoudhanquek.beget.app/webhook/pinterest-content-1d5a1d83-7fd9-4669-a6ed-5404bd4027f6' -o /tmp/pinterest-queue.json
+      - name: Validate and update feed
+        run: node scripts/sync-pinterest.cjs /tmp/pinterest-queue.json
+      - name: Commit new pins
+        run: |
+          git config user.name 'Pinterest RSS'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add feed.xml pinterest/pins.json pinterest/ideas
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish new Pinterest RSS items'
+            git push
+          fi
+      - uses: actions/configure-pages@v5
+      - name: Prepare public site
+        run: |
+          mkdir /tmp/public-site
+          git archive HEAD | tar -x -C /tmp/public-site
+          rm -rf /tmp/public-site/.github /tmp/public-site/scripts
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/public-site
+      - name: Deploy site
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Warn if reviewed photos are exhausted
+        run: node -e "if(require('/tmp/pinterest-queue.json').exhausted)console.log('::warning::Reviewed photos exhausted. Add reviewed sources to pinterest/catalog.json. Repeats blocked.')"
